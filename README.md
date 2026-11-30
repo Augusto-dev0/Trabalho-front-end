@@ -14,26 +14,16 @@ Projeto em grupo desenvolvido no curso de Ciência da Computação da Uninassau 
 
 Este repositório contém a parte visual (front-end) de um sistema para gerenciar o acervo de uma biblioteca comunitária. A aplicação não guarda dados por conta própria: ela conversa com uma API REST (o back-end) e mostra na tela o que a API devolve.
 
-Por enquanto o sistema cobre três cadastros: **categorias**, **autores** e **editoras**. Os três têm as mesmas operações (listar, buscar, criar, editar e excluir), e o código foi feito para que isso fosse escrito uma vez só e reaproveitado nas três telas.
+Esta versão é a **área do usuário**: o leitor faz login e consulta o acervo de **livros** (listar, buscar e ordenar). Nenhuma rota de administrador é usada, e a tela não tem botões de cadastrar, editar ou excluir. A tela usa o componente reutilizável `RecursoPage` em modo somente leitura (`somenteLeitura`).
 
 ## O que dá para fazer no sistema
 
-- Listar os registros, 10 por página
-- Buscar por nome
-- Ordenar por nome, de A a Z ou de Z a A
-- Cadastrar um novo registro
-- Editar um registro existente
-- Excluir um registro, com uma confirmação antes
-- Ver, embaixo de cada campo, os erros de validação que a API devolver
-- Ver uma mensagem clara quando algo dá errado (API fora do ar, registro não encontrado, categoria que não pode ser apagada porque já tem livros, etc.)
+- Listar os livros, 10 por página
+- Buscar por título
+- Ordenar por título, de A a Z ou de Z a A
+- Ver uma mensagem clara quando algo dá errado (API fora do ar, sessão inválida etc.)
 
-Campos de cada cadastro:
-
-| Cadastro   | Campos                                                   |
-| ---------- | -------------------------------------------------------- |
-| Categorias | nome, descrição                                          |
-| Autores    | nome, nacionalidade, biografia                           |
-| Editoras   | nome, e-mail, CNPJ (14 dígitos), telefone (DDD + número) |
+Colunas da tabela: **título** e **autor**.
 
 ## Tecnologias usadas
 
@@ -105,15 +95,14 @@ Nesse caso o back-end precisa liberar CORS para o endereço onde o front estiver
 
 ## Rotas da API usadas
 
-Para cada recurso (`categorias`, `autores` e `editoras`) o front chama as mesmas cinco rotas:
+O front chama estas rotas do back-end (definidas em `src/api/livros.js`). São todas de usuário, nenhuma é de administrador:
 
-| Método | Rota                                 | O que faz            |
-| ------ | ------------------------------------ | -------------------- |
-| GET    | `/{recurso}?nome=&page=&size=&sort=` | Lista com paginação  |
-| GET    | `/{recurso}/{id}`                    | Busca um registro    |
-| POST   | `/{recurso}`                         | Cria um registro     |
-| PUT    | `/{recurso}/{id}`                    | Atualiza um registro |
-| DELETE | `/{recurso}/{id}`                    | Exclui um registro   |
+| Método | Rota                                  | O que faz                                  |
+| ------ | ------------------------------------- | ------------------------------------------ |
+| GET    | `/Auth/ListaLivros?page=&size=&sort=` | Lista livros com paginação                 |
+| POST   | `/livro/buscaLivro`                   | Busca por título (devolve a lista inteira) |
+
+Na busca por título o back-end não pagina, então a ordenação e a paginação do resultado são feitas no próprio front.
 
 ## Estrutura de pastas
 
@@ -123,16 +112,17 @@ biblioteca-front/
 ├── src/
 │   ├── api/
 │   │   ├── http.js          cliente HTTP único (URL base, token, tratamento de erro)
-│   │   └── recursos.js      gera as cinco chamadas de CRUD para cada recurso
+│   │   ├── auth.js          login e cadastro de usuário
+│   │   └── livros.js        chamadas de livros (listar e buscar)
 │   ├── components/
 │   │   ├── Layout.jsx       cabeçalho e menu
 │   │   ├── RecursoPage.jsx  tela de CRUD reutilizável
 │   │   ├── Campo.jsx        campo de formulário
 │   │   └── Paginacao.jsx    botões de paginação
 │   ├── pages/
-│   │   ├── CategoriasPage.jsx
-│   │   ├── AutoresPage.jsx
-│   │   └── EditorasPage.jsx
+│   │   ├── LivrosPage.jsx   tela de consulta de livros
+│   │   ├── Login.jsx
+│   │   └── Cadastro.jsx
 │   ├── App.jsx              rotas
 │   ├── main.jsx             ponto de entrada
 │   └── styles.css           estilos
@@ -141,10 +131,10 @@ biblioteca-front/
 └── package.json
 ```
 
-A ideia central é o componente `RecursoPage`. Ele faz a listagem, a busca, a ordenação, a paginação e o formulário. Cada página (Categorias, Autores, Editoras) só diz qual API usar, quais colunas mostrar e quais campos o formulário tem. Por isso criar um cadastro novo dá pouco trabalho:
+A ideia central é o componente `RecursoPage`. Ele faz a listagem, a busca, a ordenação, a paginação e o formulário. A página de livros só diz qual API usar, quais colunas mostrar e quais campos o formulário tem. Para criar outro cadastro:
 
-1. Em `src/api/recursos.js`, criar a API do recurso, por exemplo `export const livrosApi = criarRecurso('livros')`
-2. Criar `src/pages/LivrosPage.jsx` copiando o formato de `CategoriasPage.jsx`
+1. Em `src/api/`, criar um arquivo com `listar` (e `criar`, `atualizar` e `excluir`, se a tela não for somente leitura), usando `livros.js` como modelo
+2. Criar `src/pages/NovaPage.jsx` copiando o formato de `LivrosPage.jsx`
 3. Registrar a rota em `src/App.jsx`
 4. Colocar o link no menu em `src/components/Layout.jsx`
 

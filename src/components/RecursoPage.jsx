@@ -18,9 +18,19 @@ function paraPayload(valores) {
 
 /**
  * Página de CRUD reutilizável (listar, buscar, ordenar, paginar, criar, editar, excluir).
- * Cada tela (Categorias, Autores, Editoras) só informa a API, as colunas e os campos do formulário.
+ * Cada tela (hoje: Livros) só informa a API, as colunas e os campos do formulário.
+ * campoNome: campo usado para ordenar e para identificar o registro na confirmação de exclusão.
+ * somenteLeitura: esconde "Novo", o formulário e as ações de editar/excluir (tela de consulta para usuários).
  */
-export default function RecursoPage({ titulo, api, colunas, campos }) {
+export default function RecursoPage({
+  titulo,
+  api,
+  colunas,
+  campos,
+  campoNome = 'nome',
+  rotuloBusca = 'Buscar por nome',
+  somenteLeitura = false,
+}) {
   // lista: guardamos o resultado junto com a "chave" da consulta que o gerou
   const [resultado, setResultado] = useState(null)
   const [erroAcao, setErroAcao] = useState('') // erro de exclusão (ex.: 409)
@@ -52,7 +62,7 @@ export default function RecursoPage({ titulo, api, colunas, campos }) {
   useEffect(() => {
     let cancelado = false
     api
-      .listar({ nome: filtro, page: numeroPagina, size: TAMANHO_PAGINA, sort: `nome,${ordem}` })
+      .listar({ nome: filtro, page: numeroPagina, size: TAMANHO_PAGINA, sort: `${campoNome},${ordem}` })
       .then((dados) => {
         if (!cancelado) setResultado({ chave, dados, erro: '' })
       })
@@ -62,7 +72,7 @@ export default function RecursoPage({ titulo, api, colunas, campos }) {
     return () => {
       cancelado = true
     }
-  }, [api, chave, filtro, ordem, numeroPagina])
+  }, [api, chave, filtro, ordem, numeroPagina, campoNome])
 
   function buscar(evento) {
     evento.preventDefault()
@@ -136,7 +146,7 @@ export default function RecursoPage({ titulo, api, colunas, campos }) {
   }
 
   async function excluir(item) {
-    if (!window.confirm(`Excluir "${item.nome}"?`)) return
+    if (!window.confirm(`Excluir "${item[campoNome]}"?`)) return
     setMensagem('')
     setErroAcao('')
     try {
@@ -149,7 +159,7 @@ export default function RecursoPage({ titulo, api, colunas, campos }) {
         setRecarregar((n) => n + 1)
       }
     } catch (e) {
-      // 409 (ex.: categoria com livros) chega aqui com a mensagem do back-end
+      // erros da exclusão (ex.: 403 sem permissão) chegam aqui com a mensagem do back-end
       setErroAcao(e.message)
     }
   }
@@ -158,9 +168,11 @@ export default function RecursoPage({ titulo, api, colunas, campos }) {
     <section>
       <header className="cabecalho-pagina">
         <h1>{titulo}</h1>
-        <button type="button" className="btn btn-primario" onClick={() => abrirFormulario(null)}>
-          Novo
-        </button>
+        {!somenteLeitura && (
+          <button type="button" className="btn btn-primario" onClick={() => abrirFormulario(null)}>
+            Novo
+          </button>
+        )}
       </header>
 
       {mensagem && (
@@ -174,7 +186,7 @@ export default function RecursoPage({ titulo, api, colunas, campos }) {
         </p>
       )}
 
-      {formAberto && (
+      {!somenteLeitura && formAberto && (
         <form className="cartao formulario" onSubmit={salvar}>
           <h2>{editandoId === null ? 'Novo cadastro' : 'Editar registro'}</h2>
           {erroForm && (
@@ -205,8 +217,8 @@ export default function RecursoPage({ titulo, api, colunas, campos }) {
       <form className="busca" onSubmit={buscar} role="search">
         <input
           type="search"
-          placeholder="Buscar por nome"
-          aria-label="Buscar por nome"
+          placeholder={rotuloBusca}
+          aria-label={rotuloBusca}
           value={busca}
           onChange={(evento) => setBusca(evento.target.value)}
         />
@@ -229,7 +241,7 @@ export default function RecursoPage({ titulo, api, colunas, campos }) {
               <tr>
                 {colunas.map((coluna) => (
                   <th key={coluna.campo}>
-                    {coluna.campo === 'nome' ? (
+                    {coluna.campo === campoNome ? (
                       <button type="button" className="ordenar" onClick={alternarOrdem}>
                         {coluna.titulo} {ordem === 'asc' ? '▲' : '▼'}
                       </button>
@@ -238,13 +250,13 @@ export default function RecursoPage({ titulo, api, colunas, campos }) {
                     )}
                   </th>
                 ))}
-                <th>Ações</th>
+                {!somenteLeitura && <th>Ações</th>}
               </tr>
             </thead>
             <tbody>
               {pagina.content.length === 0 ? (
                 <tr>
-                  <td colSpan={colunas.length + 1} className="vazio">
+                  <td colSpan={colunas.length + (somenteLeitura ? 0 : 1)} className="vazio">
                     Nenhum registro encontrado.
                   </td>
                 </tr>
@@ -260,14 +272,16 @@ export default function RecursoPage({ titulo, api, colunas, campos }) {
                         </td>
                       )
                     })}
-                    <td className="celula-acoes">
-                      <button type="button" className="btn" onClick={() => abrirFormulario(item)}>
-                        Editar
-                      </button>
-                      <button type="button" className="btn btn-perigo" onClick={() => excluir(item)}>
-                        Excluir
-                      </button>
-                    </td>
+                    {!somenteLeitura && (
+                      <td className="celula-acoes">
+                        <button type="button" className="btn" onClick={() => abrirFormulario(item)}>
+                          Editar
+                        </button>
+                        <button type="button" className="btn btn-perigo" onClick={() => excluir(item)}>
+                          Excluir
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

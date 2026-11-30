@@ -2,9 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { logout } from '../api/auth.js'
 
 const LINKS = [
-  { para: '/categorias', texto: 'Categorias' },
-  { para: '/autores', texto: 'Autores' },
-  { para: '/editoras', texto: 'Editoras' },
+  { para: '/livros', texto: 'Livros' },
 ]
 
 export default function Layout() {
