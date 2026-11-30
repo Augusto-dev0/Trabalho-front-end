@@ -16,7 +16,7 @@ export default function Login() {
     setCarregando(true);
     try {
       await login(email, senha);
-      navigate(state?.de ?? "/categorias", { replace: true });
+      navigate(state?.de ?? "/livros", { replace: true });
     } catch (err) {
       setErro(explicarErro(err));
     } finally {
