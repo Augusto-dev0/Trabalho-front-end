@@ -51,9 +51,6 @@ HEAD
 - Ordenar por título, de A a Z ou de Z a A
 - Ver uma mensagem clara quando algo dá errado (API fora do ar, sessão inválida etc.)
 
-Colunas da tabela: **título** e **autor**.
--  9861c9530b6d06ffe76d243f44dac3191fda0256
-
 ## Tecnologias usadas
 
 - React 19
