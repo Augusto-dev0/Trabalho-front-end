@@ -1,19 +1,11 @@
 // Cliente HTTP único do front-end. Todas as chamadas à API passam por aqui.
+import { sessao } from './sessao.js'
 
 // Em desenvolvimento: '/api' (o proxy do Vite encaminha para o back-end).
 // Em produção: defina VITE_API_URL com o endereço da API.
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api'
-const TOKEN_KEY = 'token'
 
-// O JWT será guardado aqui pela tela de login (fatia de segurança).
-// Enquanto não houver login, nenhum header Authorization é enviado.
-export const tokenStorage = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
-}
-
-// Erro padronizado: espelha o ApiError do back-end ({ status, message, fields: [{ field, message }] }).
+// Erro padronizado: espelha o ApiErro do back-end ({ status, message, fields: [{ field, message }] }).
 export class ApiError extends Error {
   constructor(status, message, fields = []) {
     super(message)
@@ -40,11 +32,19 @@ function mensagemPadrao(status) {
   return `Erro inesperado (${status}).`
 }
 
+// Texto pronto para mostrar na tela: a mensagem da API mais os campos com problema, se houver.
+export function explicarErro(erro) {
+  const detalhe = erro.fields?.length
+    ? ` ${erro.fields.map((f) => `${f.field}: ${f.message}`).join('; ')}`
+    : ''
+  return `${erro.message}${detalhe}`
+}
+
 export async function http(caminho, { method = 'GET', body, params, semToken = false } = {}) {
   const headers = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
 
-  const token = semToken ? null : tokenStorage.get()
+  const token = semToken ? null : sessao.token()
   if (token) headers.Authorization = `Bearer ${token}`
 
   let resposta
@@ -58,19 +58,25 @@ export async function http(caminho, { method = 'GET', body, params, semToken = f
     throw new ApiError(0, 'Não foi possível conectar à API. Verifique se o back-end está rodando.')
   }
 
-  // 204 No Content (DELETE) não tem corpo
-  if (resposta.status === 204) return null
-
+  // Respostas sem corpo (204, ou 200 vazio dos PATCH/DELETE) ou com texto puro ficam com corpo nulo.
   let corpo = null
   try {
     corpo = await resposta.json()
   } catch {
-    // resposta sem JSON: segue com corpo nulo
+    // sem JSON: segue com corpo nulo
   }
 
   if (!resposta.ok) {
-    if (resposta.status === 401 && !semToken) tokenStorage.clear()
-    throw new ApiError(resposta.status, corpo?.message ?? mensagemPadrao(resposta.status), corpo?.fields ?? [])
+    // 401 com token enviado = sessão vencida: limpa e volta para o login.
+    if (resposta.status === 401 && !semToken) {
+      sessao.limpar()
+      if (window.location.pathname !== '/login') window.location.assign('/login?sessao=expirada')
+    }
+    throw new ApiError(
+      resposta.status,
+      corpo?.message ?? mensagemPadrao(resposta.status),
+      corpo?.fields ?? [],
+    )
   }
   return corpo
 }

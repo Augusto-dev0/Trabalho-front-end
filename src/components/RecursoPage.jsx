@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Campo from './Campo.jsx'
 import Paginacao from './Paginacao.jsx'
 
@@ -6,40 +7,67 @@ const TAMANHO_PAGINA = 10
 
 const valoresVazios = (campos) => Object.fromEntries(campos.map((campo) => [campo.nome, '']))
 
-// Texto vazio vira null: o back-end valida @Pattern/@Email e "" seria rejeitado em campos opcionais.
-function paraPayload(valores) {
+// Texto vazio vira null (o back-end valida os campos) e campos numéricos viram número.
+function paraPayload(valores, campos) {
+  const tipos = Object.fromEntries(campos.map((campo) => [campo.nome, campo.tipo]))
   return Object.fromEntries(
     Object.entries(valores).map(([chave, valor]) => {
       const texto = typeof valor === 'string' ? valor.trim() : valor
-      return [chave, texto === '' ? null : texto]
+      if (texto === '') return [chave, null]
+      return [chave, tipos[chave] === 'number' ? Number(texto) : texto]
     }),
   )
 }
 
 /**
  * Página de CRUD reutilizável (listar, buscar, ordenar, paginar, criar, editar, excluir).
+<<<<<<< HEAD
+ * O que a tela oferece depende do que a "api" implementa:
+ *   listar (obrigatório), criar -> botão "Novo", atualizar -> "Editar", excluir -> "Excluir".
+ * campoNome: campo usado para ordenar e para identificar o registro.
+ * descreverItem(item): texto usado na confirmação de exclusão (padrão: item[campoNome]).
+ * acoesExtras: [{ rotulo, visivel(item), executar(item), sucesso }] para ações próprias da tela.
+ * comBusca: mostra ou esconde a caixa de busca. ordemInicial: 'asc' ou 'desc'.
+=======
  * Cada tela (hoje: Livros) só informa a API, as colunas e os campos do formulário.
  * campoNome: campo usado para ordenar e para identificar o registro na confirmação de exclusão.
  * somenteLeitura: esconde "Novo", o formulário e as ações de editar/excluir (tela de consulta para usuários).
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
  */
 export default function RecursoPage({
   titulo,
   api,
   colunas,
+<<<<<<< HEAD
+  campos = [],
+  campoNome = 'nome',
+  rotuloBusca = 'Buscar por nome',
+  comBusca = true,
+  ordemInicial = 'asc',
+  descreverItem,
+  acoesExtras = [],
+}) {
+  const podeCriar = typeof api.criar === 'function'
+  const podeEditar = typeof api.atualizar === 'function'
+  const podeExcluir = typeof api.excluir === 'function'
+  const temAcoes = podeEditar || podeExcluir || acoesExtras.length > 0
+
+=======
   campos,
   campoNome = 'nome',
   rotuloBusca = 'Buscar por nome',
   somenteLeitura = false,
 }) {
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
   // lista: guardamos o resultado junto com a "chave" da consulta que o gerou
   const [resultado, setResultado] = useState(null)
-  const [erroAcao, setErroAcao] = useState('') // erro de exclusão (ex.: 409)
+  const [erroAcao, setErroAcao] = useState('') // erro de exclusão ou de ação extra (ex.: 409)
   const [mensagem, setMensagem] = useState('')
 
-  // busca, ordenação e paginação (viram parâmetros ?nome=&sort=&page= da API)
+  // busca, ordenação e paginação (viram parâmetros ?sort=&page= da API)
   const [busca, setBusca] = useState('')
   const [filtro, setFiltro] = useState('')
-  const [ordem, setOrdem] = useState('asc')
+  const [ordem, setOrdem] = useState(ordemInicial)
   const [numeroPagina, setNumeroPagina] = useState(0)
   const [recarregar, setRecarregar] = useState(0)
 
@@ -73,6 +101,11 @@ export default function RecursoPage({
       cancelado = true
     }
   }, [api, chave, filtro, ordem, numeroPagina, campoNome])
+<<<<<<< HEAD
+
+  const descrever = (item) => (descreverItem ? descreverItem(item) : item[campoNome])
+=======
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
 
   function buscar(evento) {
     evento.preventDefault()
@@ -121,7 +154,7 @@ export default function RecursoPage({
     setErroForm('')
     setErrosCampos({})
     try {
-      const payload = paraPayload(valores)
+      const payload = paraPayload(valores, campos)
       if (editandoId === null) {
         await api.criar(payload)
         setMensagem('Registro cadastrado com sucesso.')
@@ -146,7 +179,11 @@ export default function RecursoPage({
   }
 
   async function excluir(item) {
+<<<<<<< HEAD
+    if (!window.confirm(`Excluir "${descrever(item)}"?`)) return
+=======
     if (!window.confirm(`Excluir "${item[campoNome]}"?`)) return
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
     setMensagem('')
     setErroAcao('')
     try {
@@ -159,7 +196,23 @@ export default function RecursoPage({
         setRecarregar((n) => n + 1)
       }
     } catch (e) {
+<<<<<<< HEAD
+      // erros da exclusão (ex.: 409 livro com empréstimos) chegam aqui com a mensagem do back-end
+      setErroAcao(e.message)
+    }
+  }
+
+  async function executarAcao(acao, item) {
+    setMensagem('')
+    setErroAcao('')
+    try {
+      await acao.executar(item)
+      setMensagem(acao.sucesso ?? 'Ação realizada com sucesso.')
+      setRecarregar((n) => n + 1)
+    } catch (e) {
+=======
       // erros da exclusão (ex.: 403 sem permissão) chegam aqui com a mensagem do back-end
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
       setErroAcao(e.message)
     }
   }
@@ -168,7 +221,11 @@ export default function RecursoPage({
     <section>
       <header className="cabecalho-pagina">
         <h1>{titulo}</h1>
+<<<<<<< HEAD
+        {podeCriar && (
+=======
         {!somenteLeitura && (
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
           <button type="button" className="btn btn-primario" onClick={() => abrirFormulario(null)}>
             Novo
           </button>
@@ -186,7 +243,11 @@ export default function RecursoPage({
         </p>
       )}
 
+<<<<<<< HEAD
+      {(podeCriar || podeEditar) && formAberto && (
+=======
       {!somenteLeitura && formAberto && (
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
         <form className="cartao formulario" onSubmit={salvar}>
           <h2>{editandoId === null ? 'Novo cadastro' : 'Editar registro'}</h2>
           {erroForm && (
@@ -214,6 +275,19 @@ export default function RecursoPage({
         </form>
       )}
 
+<<<<<<< HEAD
+      {comBusca && (
+        <form className="busca" onSubmit={buscar} role="search">
+          <input
+            type="search"
+            placeholder={rotuloBusca}
+            aria-label={rotuloBusca}
+            value={busca}
+            onChange={(evento) => setBusca(evento.target.value)}
+          />
+          <button type="submit" className="btn">
+            Buscar
+=======
       <form className="busca" onSubmit={buscar} role="search">
         <input
           type="search"
@@ -228,9 +302,15 @@ export default function RecursoPage({
         {filtro && (
           <button type="button" className="btn btn-link" onClick={limparBusca}>
             Limpar busca
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
           </button>
-        )}
-      </form>
+          {filtro && (
+            <button type="button" className="btn btn-link" onClick={limparBusca}>
+              Limpar busca
+            </button>
+          )}
+        </form>
+      )}
 
       {carregando && !pagina && <p>Carregando...</p>}
 
@@ -250,13 +330,21 @@ export default function RecursoPage({
                     )}
                   </th>
                 ))}
+<<<<<<< HEAD
+                {temAcoes && <th>Ações</th>}
+=======
                 {!somenteLeitura && <th>Ações</th>}
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
               </tr>
             </thead>
             <tbody>
               {pagina.content.length === 0 ? (
                 <tr>
+<<<<<<< HEAD
+                  <td colSpan={colunas.length + (temAcoes ? 1 : 0)} className="vazio">
+=======
                   <td colSpan={colunas.length + (somenteLeitura ? 0 : 1)} className="vazio">
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
                     Nenhum registro encontrado.
                   </td>
                 </tr>
@@ -265,13 +353,44 @@ export default function RecursoPage({
                   <tr key={item.id}>
                     {colunas.map((coluna) => {
                       const bruto = item[coluna.campo]
-                      const texto = bruto ? (coluna.formatar ? coluna.formatar(bruto) : bruto) : '—'
+                      const vazio = bruto === null || bruto === undefined || bruto === ''
+                      const texto = vazio ? '—' : coluna.formatar ? coluna.formatar(bruto, item) : bruto
                       return (
-                        <td key={coluna.campo} className={coluna.longa ? 'celula-longa' : undefined} title={coluna.longa ? texto : undefined}>
-                          {texto}
+                        <td
+                          key={coluna.campo}
+                          className={coluna.longa ? 'celula-longa' : undefined}
+                          title={coluna.longa ? texto : undefined}
+                        >
+                          {coluna.href && !vazio ? <Link to={coluna.href(item)}>{texto}</Link> : texto}
                         </td>
                       )
                     })}
+<<<<<<< HEAD
+                    {temAcoes && (
+                      <td className="celula-acoes">
+                        {acoesExtras
+                          .filter((acao) => !acao.visivel || acao.visivel(item))
+                          .map((acao) => (
+                            <button
+                              key={acao.rotulo}
+                              type="button"
+                              className="btn"
+                              onClick={() => executarAcao(acao, item)}
+                            >
+                              {acao.rotulo}
+                            </button>
+                          ))}
+                        {podeEditar && (
+                          <button type="button" className="btn" onClick={() => abrirFormulario(item)}>
+                            Editar
+                          </button>
+                        )}
+                        {podeExcluir && (
+                          <button type="button" className="btn btn-perigo" onClick={() => excluir(item)}>
+                            Excluir
+                          </button>
+                        )}
+=======
                     {!somenteLeitura && (
                       <td className="celula-acoes">
                         <button type="button" className="btn" onClick={() => abrirFormulario(item)}>
@@ -280,6 +399,7 @@ export default function RecursoPage({
                         <button type="button" className="btn btn-perigo" onClick={() => excluir(item)}>
                           Excluir
                         </button>
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
                       </td>
                     )}
                   </tr>

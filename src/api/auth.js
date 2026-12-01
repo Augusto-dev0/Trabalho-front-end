@@ -1,46 +1,31 @@
-import { http, tokenStorage } from './http.js'
-
-// Rotas e nomes de campos do back-end. Se o seu Spring Boot usar outros, é só trocar aqui.
-const ROTA_LOGIN = '/Auth/login'
-const ROTA_CADASTRO = '/Auth/cadastro'
-
-// Aceita os nomes mais comuns de campo de token na resposta do login.
-function extrairToken(resposta) {
-  return resposta?.token ?? resposta?.accessToken ?? resposta?.jwt ?? null
-}
+import { http } from './http.js'
+import { sessao } from './sessao.js'
 
 export async function login(email, senha) {
-  // Limpa token antigo e NÃO o envia: um token velho pode fazer o back-end recusar até o login.
-  tokenStorage.clear()
-  const resposta = await http(ROTA_LOGIN, { method: 'POST', body: { email, senha }, semToken: true })
-  const token = extrairToken(resposta)
-  if (!token) throw new Error('Login feito, mas a API não devolveu um token (esperado campo "token").')
-  tokenStorage.set(token)
+  // Limpa a sessão antiga e NÃO envia o token velho: ele poderia atrapalhar o login.
+  sessao.limpar()
+  const resposta = await http('/Auth/login', { method: 'POST', body: { email, senha }, semToken: true })
+  if (!resposta?.token) throw new Error('Login feito, mas a API não devolveu o token.')
+  sessao.salvar({
+    token: resposta.token,
+    expirationTime: resposta.expirationTime,
+    usuario: { id: resposta.id, nome: resposta.nome, email: resposta.email, role: resposta.role },
+  })
   return resposta
 }
 
 export function cadastrar(nome, email, senha) {
-  tokenStorage.clear()
-  return http(ROTA_CADASTRO, { method: 'POST', body: { nome, email, senha }, semToken: true })
+  sessao.limpar()
+  return http('/Auth/cadastro', { method: 'POST', body: { nome, email, senha }, semToken: true })
+}
+
+// Só um administrador logado pode criar outro (o back-end exige o token).
+export function cadastrarAdmin(nome, email, senha) {
+  return http('/Auth/ADMcadastro', { method: 'POST', body: { nome, email, senha } })
 }
 
 export function logout() {
-  tokenStorage.clear()
+  sessao.limpar()
 }
 
-export const estaLogado = () => Boolean(tokenStorage.get())
-
-// Mostra o motivo REAL da falha (em vez de uma mensagem fixa que esconde o problema).
-export function explicarErro(err) {
-  const detalhe = err.fields?.length ? ' ' + err.fields.map((f) => `${f.field}: ${f.message}`).join('; ') : ''
-  const dica = {
-    0: '',
-    400: ' (dados recusados pelo back-end: veja os nomes dos campos)',
-    401: ' (credenciais inválidas ou rota protegida)',
-    403: ' (rota bloqueada no Spring Security: libere /Auth/** com permitAll)',
-    404: ' (essa rota não existe no back-end: confira ROTA_LOGIN/ROTA_CADASTRO em src/api/auth.js)',
-    409: '',
-    500: ' (erro no servidor: veja o console do Spring Boot)',
-  }[err.status] ?? ''
-  return err.status ? `${err.message}${detalhe} [HTTP ${err.status}]${dica}` : err.message
-}
+export const estaLogado = () => sessao.ativa()
