@@ -1,11 +1,15 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import RotaProtegida from './components/RotaProtegida.jsx'
-import Login from './pages/Login.jsx'
 import Cadastro from './pages/Cadastro.jsx'
-import CategoriasPage from './pages/CategoriasPage.jsx'
-import AutoresPage from './pages/AutoresPage.jsx'
-import EditorasPage from './pages/EditorasPage.jsx'
+import EmprestimosPage from './pages/EmprestimosPage.jsx'
+import LivroDetalhe from './pages/LivroDetalhe.jsx'
+import LivrosPage from './pages/LivrosPage.jsx'
+import Login from './pages/Login.jsx'
+import NaoEncontrada from './pages/NaoEncontrada.jsx'
+import NovoAdmin from './pages/NovoAdmin.jsx'
+import Perfil from './pages/Perfil.jsx'
+import UsuariosPage from './pages/UsuariosPage.jsx'
 
 export default function App() {
   return (
@@ -15,11 +19,16 @@ export default function App() {
         <Route path="/cadastro" element={<Cadastro />} />
         <Route element={<RotaProtegida />}>
           <Route element={<Layout />}>
-            <Route index element={<Navigate to="/categorias" replace />} />
-            <Route path="/categorias" element={<CategoriasPage />} />
-            <Route path="/autores" element={<AutoresPage />} />
-            <Route path="/editoras" element={<EditorasPage />} />
-            <Route path="*" element={<p>Página não encontrada.</p>} />
+            <Route index element={<Navigate to="/livros" replace />} />
+            <Route path="/livros" element={<LivrosPage />} />
+            <Route path="/livros/:id" element={<LivroDetalhe />} />
+            <Route path="/perfil" element={<Perfil />} />
+            <Route element={<RotaProtegida somenteAdmin />}>
+              <Route path="/admin/emprestimos" element={<EmprestimosPage />} />
+              <Route path="/admin/usuarios" element={<UsuariosPage />} />
+              <Route path="/admin/novo-admin" element={<NovoAdmin />} />
+            </Route>
+            <Route path="*" element={<NaoEncontrada />} />
           </Route>
         </Route>
       </Routes>
