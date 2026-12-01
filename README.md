@@ -1,69 +1,68 @@
 # Biblioteca Comunitária - Front-end
 
-Projeto em grupo desenvolvido no curso de Ciência da Computação da Uninassau Maceió.
+Projeto em grupo desenvolvido no curso de Ciência da Computação da Uninassau Maceió. Este repositório é o front-end; o back-end (API em Spring Boot) fica no repositório `MBF202602003`.
 
 ## Integrantes
 
-1. Jailton dos Santos
-2. Luiz Augusto
-3. Luis Felipe
-4. Darlan Lima
-5. Pedro Henrique
+1. Jailton dos Santos Vieira Filho
+2. Luiz Augusto Correia Freire
+3. Luis Felipe Silva Oliveira
+4. Darlan Lima Pereira da Silva
+5. Pedro Henrique Nogueira de Araújo
 
 ## Sobre o projeto
 
-Este repositório contém a parte visual (front-end) de um sistema para gerenciar o acervo de uma biblioteca comunitária. A aplicação não guarda dados por conta própria: ela conversa com uma API REST (o back-end) e mostra na tela o que a API devolve.
+Aplicação web para consultar e gerenciar o acervo de uma biblioteca comunitária. O front não guarda dados: ele conversa com a API REST do back-end, que cuida do banco (MySQL), do login (JWT) e das permissões.
 
-Por enquanto o sistema cobre três cadastros: **categorias**, **autores** e **editoras**. Os três têm as mesmas operações (listar, buscar, criar, editar e excluir), e o código foi feito para que isso fosse escrito uma vez só e reaproveitado nas três telas.
+Existem dois tipos de conta:
 
-## O que dá para fazer no sistema
+- **Usuário:** consulta os livros, vê os próprios empréstimos e altera os próprios dados.
+- **Administrador:** faz tudo o que o usuário faz e também gerencia livros, empréstimos e usuários.
 
-- Listar os registros, 10 por página
-- Buscar por nome
-- Ordenar por nome, de A a Z ou de Z a A
-- Cadastrar um novo registro
-- Editar um registro existente
-- Excluir um registro, com uma confirmação antes
-- Ver, embaixo de cada campo, os erros de validação que a API devolver
-- Ver uma mensagem clara quando algo dá errado (API fora do ar, registro não encontrado, categoria que não pode ser apagada porque já tem livros, etc.)
+## Funcionalidades
 
-Campos de cada cadastro:
+**Para todos os usuários logados**
 
-| Cadastro   | Campos                                                   |
-| ---------- | -------------------------------------------------------- |
-| Categorias | nome, descrição                                          |
-| Autores    | nome, nacionalidade, biografia                           |
-| Editoras   | nome, e-mail, CNPJ (14 dígitos), telefone (DDD + número) |
+- Criar conta e entrar (login com token JWT, que expira em 1 hora)
+- Listar livros (10 por página), buscar por título e ordenar de A a Z ou de Z a A
+- Ver os detalhes de um livro
+- Ver o perfil e a lista dos próprios empréstimos
+- Alterar nome, e-mail e senha
+
+**Só para administradores**
+
+- Cadastrar, editar e excluir livros
+- Registrar empréstimos (prazo de 30 dias), devolver livros e excluir registros de empréstimo
+- Listar os usuários cadastrados
+- Cadastrar outro administrador
+
+**Em todas as telas**
+
+- Modo claro e escuro (o botão no cabeçalho lembra a escolha; na primeira visita segue o sistema)
+- Mensagens de erro vindas da API, com os campos inválidos destacados no formulário
+- Aviso de sessão expirada e volta automática para o login
 
 ## Tecnologias usadas
 
 - React 19
 - React Router 7 (navegação entre as telas)
 - Vite 8 (servidor de desenvolvimento e build)
-- Oxlint (verificação de código)
+- Oxlint (verificação de código) e Prettier (formatação)
 
 ## Como rodar
 
 ### O que precisa estar instalado
 
-- Node.js na versão 20.19 ou superior (ou 22.12 ou superior). Com versões mais antigas o Vite não inicia.
-- npm, que já vem junto com o Node.
-- O back-end da biblioteca rodando em `http://localhost:8080`. Sem ele a tela abre, mas as listas ficam vazias e aparece a mensagem de erro de conexão.
-
-Para ver as versões instaladas:
-
-```bash
-node -v
-npm -v
-```
+- Node.js 20.19 ou superior (ou 22.12 ou superior) e npm
+- O back-end da biblioteca rodando em `http://localhost:8080` (veja o README do repositório `MBF202602003`). Sem ele a tela abre, mas o login e as listas mostram erro de conexão.
 
 ### Passo a passo
 
-1. Clone o repositório (ou extraia o `.zip`, se recebeu assim) e entre na pasta:
+1. Clone o repositório e entre na pasta:
 
 ```bash
 git clone https://github.com/Augusto-dev0/Trabalho-front-end.git
-cd biblioteca-front
+cd Trabalho-front-end
 ```
 
 2. Instale as dependências:
@@ -72,7 +71,7 @@ cd biblioteca-front
 npm install
 ```
 
-3. Deixe o back-end rodando na porta 8080.
+3. Suba o back-end (porta 8080).
 
 4. Inicie o front-end:
 
@@ -80,84 +79,88 @@ npm install
 npm run dev
 ```
 
-5. Abra no navegador o endereço que aparecer no terminal, normalmente `http://localhost:5173`.
+5. Abra `http://localhost:5173` no navegador.
 
-Em desenvolvimento não precisa configurar nada. O Vite pega todas as chamadas que começam com `/api` e repassa para `http://localhost:8080`, então não tem problema de CORS.
+Em desenvolvimento não precisa configurar nada. O Vite pega as chamadas que começam com `/api` e repassa para `http://localhost:8080`, então não tem problema de CORS.
 
-### Outros comandos
+### Como entrar
+
+- **Usuário comum:** clique em "Criar conta" e depois entre com o e-mail e a senha cadastrados.
+- **Administrador:** use o e-mail e a senha definidos em `ADMIN_EMAIL` e `ADMIN_SENHA` no `.env` do back-end. Esse administrador é criado automaticamente quando o back-end sobe. Depois de logado, ele pode cadastrar outros em "Novo administrador".
+
+## Scripts
 
 | Comando           | Para que serve                             |
-| ----------------- | ------------------------------------------ |
+|-------------------|--------------------------------------------|
 | `npm run dev`     | Roda o projeto em modo de desenvolvimento  |
 | `npm run build`   | Gera a versão final na pasta `dist/`       |
 | `npm run preview` | Abre localmente a versão gerada pelo build |
 | `npm run lint`    | Procura problemas no código                |
+| `npm run format`  | Formata o código com o Prettier            |
 
 ## Configuração para produção
 
-O endereço da API vem da variável `VITE_API_URL`. Em desenvolvimento ela fica vazia. Para gerar o build apontando para uma API real, copie o `.env.example` para `.env` e preencha:
-
-```env
-VITE_API_URL=http://localhost:8080
-```
-
-Nesse caso o back-end precisa liberar CORS para o endereço onde o front estiver hospedado.
+O endereço da API vem da variável `VITE_API_URL`. Em desenvolvimento ela fica apagada. Para gerar o build apontando para uma API real, copie o `.env.example` para `.env`, tire o `#` da linha e informe o endereço. O back-end precisa liberar esse endereço do front em `CORS_ORIGINS`.
 
 ## Rotas da API usadas
 
-Para cada recurso (`categorias`, `autores` e `editoras`) o front chama as mesmas cinco rotas:
+| Tela                  | Método e rota                                                                 |
+|-----------------------|-------------------------------------------------------------------------------|
+| Login e cadastro      | `POST /Auth/login`, `POST /Auth/cadastro`                                     |
+| Livros                | `GET /Auth/ListaLivros`, `POST /livro/buscaLivro`, `GET /livro/{id}`          |
+| Perfil                | `GET /usuario/{id}/perfil`, `PATCH /usuario/{id}/trocaNome`, `trocaEmail`, `trocaSenha` |
+| Livros (admin)        | `POST /ADM/livro/cadastro`, `PATCH /ADM/{id}/livro/trocarNome`, `trocarAutor`, `DELETE /ADM/{id}/livro/deletar` |
+| Empréstimos (admin)   | `GET /ADM/listaEmprestimos`, `POST /ADM/fazerEmprestimo`, `PATCH /ADM/{id}/devolverlivro`, `DELETE /ADM/{id}/deletarEmprestimo` |
+| Usuários (admin)      | `GET /ADM/listUsuarios`, `POST /Auth/ADMcadastro`                             |
 
-| Método | Rota                                 | O que faz            |
-| ------ | ------------------------------------ | -------------------- |
-| GET    | `/{recurso}?nome=&page=&size=&sort=` | Lista com paginação  |
-| GET    | `/{recurso}/{id}`                    | Busca um registro    |
-| POST   | `/{recurso}`                         | Cria um registro     |
-| PUT    | `/{recurso}/{id}`                    | Atualiza um registro |
-| DELETE | `/{recurso}/{id}`                    | Exclui um registro   |
+O login devolve `{ token, expirationTime, id, nome, email, role }`. O front guarda isso no navegador e envia o token no cabeçalho `Authorization: Bearer ...`. Os erros chegam no formato `{ status, message, fields: [{ field, message }] }`.
 
 ## Estrutura de pastas
 
 ```
-biblioteca-front/
-├── public/                  favicon e ícones
+Trabalho-front-end/
+├── public/                    favicon
 ├── src/
 │   ├── api/
-│   │   ├── http.js          cliente HTTP único (URL base, token, tratamento de erro)
-│   │   └── recursos.js      gera as cinco chamadas de CRUD para cada recurso
+│   │   ├── http.js            cliente HTTP único (URL base, token, erros)
+│   │   ├── sessao.js          token, dados do usuário e validade da sessão
+│   │   ├── auth.js            login, cadastro e logout
+│   │   ├── livros.js          chamadas de livros (usuário e administrador)
+│   │   ├── emprestimos.js     chamadas de empréstimos (administrador)
+│   │   ├── usuarios.js        perfil e listagem de usuários
+│   │   └── paginacao.js       converte o Page do Spring para o formato das telas
 │   ├── components/
-│   │   ├── Layout.jsx       cabeçalho e menu
-│   │   ├── RecursoPage.jsx  tela de CRUD reutilizável
-│   │   ├── Campo.jsx        campo de formulário
-│   │   └── Paginacao.jsx    botões de paginação
-│   ├── pages/
-│   │   ├── CategoriasPage.jsx
-│   │   ├── AutoresPage.jsx
-│   │   └── EditorasPage.jsx
-│   ├── App.jsx              rotas
-│   ├── main.jsx             ponto de entrada
-│   └── styles.css           estilos
-├── .env.example             modelo de variáveis de ambiente
-├── vite.config.js           configuração do Vite e proxy da API
+│   │   ├── Layout.jsx         cabeçalho e menu (muda para administrador)
+│   │   ├── RotaProtegida.jsx  exige login e, se pedido, papel de administrador
+│   │   ├── RecursoPage.jsx    tela de lista e CRUD reutilizável
+│   │   ├── FormularioSimples.jsx  formulário curto (perfil, novo administrador)
+│   │   ├── Campo.jsx          campo de formulário (input, textarea e select)
+│   │   ├── Paginacao.jsx      botões de paginação
+│   │   └── BotaoTema.jsx      alterna modo claro e escuro
+│   ├── pages/                 Login, Cadastro, Livros, LivroDetalhe, Perfil,
+│   │                          Emprestimos, Usuarios, NovoAdmin, NaoEncontrada
+│   ├── App.jsx                rotas
+│   ├── formatar.js            datas e situação do empréstimo
+│   ├── tema.js                tema claro e escuro
+│   ├── main.jsx               ponto de entrada
+│   └── styles.css             estilos e cores do projeto
+├── .env.example               modelo de variáveis de ambiente
+├── .prettierrc                regras de formatação
+├── vite.config.js             configuração do Vite e proxy da API
 └── package.json
 ```
 
-A ideia central é o componente `RecursoPage`. Ele faz a listagem, a busca, a ordenação, a paginação e o formulário. Cada página (Categorias, Autores, Editoras) só diz qual API usar, quais colunas mostrar e quais campos o formulário tem. Por isso criar um cadastro novo dá pouco trabalho:
-
-1. Em `src/api/recursos.js`, criar a API do recurso, por exemplo `export const livrosApi = criarRecurso('livros')`
-2. Criar `src/pages/LivrosPage.jsx` copiando o formato de `CategoriasPage.jsx`
-3. Registrar a rota em `src/App.jsx`
-4. Colocar o link no menu em `src/components/Layout.jsx`
+A ideia central é o componente `RecursoPage`: ele faz listagem, busca, ordenação, paginação e formulário. O que a tela oferece depende do que a API da tela implementa (`criar` mostra "Novo", `atualizar` mostra "Editar", `excluir` mostra "Excluir"). Por isso Livros, Empréstimos e Usuários usam o mesmo componente.
 
 ## Problemas comuns
 
 - **"Não foi possível conectar à API":** o back-end não está rodando. Suba ele na porta 8080.
+- **"E-mail ou senha inválidos":** confira os dados. Se o banco foi recriado, crie a conta de novo.
+- **403 em telas de administrador:** a conta não é de administrador.
 - **Erro no `npm install` ou o Vite não inicia:** confira a versão do Node (`node -v`).
-- **Erro de CORS depois do build:** a `VITE_API_URL` aponta para uma origem que o back-end não liberou.
+- **Erro de CORS depois do build:** o endereço do front não está em `CORS_ORIGINS` no `.env` do back-end.
 - **Porta 5173 ocupada:** o Vite escolhe outra porta sozinho. Use a que aparecer no terminal.
 
-## Login e cadastro
+## Observação sobre o e-mail
 
-- Telas: `/login` e `/cadastro`. Todas as outras rotas exigem login (`RotaProtegida`); sem token o usuário volta para o login.
-- `src/api/auth.js` chama `POST /Auth/login` (envia `email` e `senha`, espera um JSON com `token`) e `POST /Auth/cadastro` (envia `nome`, `email` e `senha`). Se as rotas ou campos do back-end forem outros, ajuste as constantes no topo desse arquivo.
-- O token fica no `localStorage` e o `http.js` o envia em `Authorization: Bearer`. O botão **Sair** apaga o token.
-- No back-end, `/Auth/**` precisa estar liberado (`permitAll`) no Spring Security.
+O token é gerado para o e-mail da conta. Por isso, depois de alterar o e-mail no perfil, o sistema desconecta e pede um novo login com o e-mail novo.
