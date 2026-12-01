@@ -175,7 +175,7 @@ Trabalho-front-end/
 └── package.json
 ```
 
-A ideia central é o componente `RecursoPage`: ele faz listagem, busca, ordenação, paginação e formulário. O que a tela oferece depende do que a API da tela implementa (`criar` mostra "Novo", `atualizar` mostra "Editar", `excluir` mostra "Excluir"). Por isso Livros, Empréstimos e Usuários usam o mesmo componente.
+- A ideia central é o componente `RecursoPage`: ele faz listagem, busca, ordenação, paginação e formulário. O que a tela oferece depende do que a API da tela implementa (`criar` mostra "Novo", `atualizar` mostra "Editar", `excluir` mostra "Excluir"). Por isso Livros, Empréstimos e Usuários usam o mesmo componente.
 =======
 │   │   ├── http.js          cliente HTTP único (URL base, token, tratamento de erro)
 │   │   ├── auth.js          login e cadastro de usuário
