@@ -223,4 +223,16 @@ RNF09: O acesso ao sistema deve exigir autenticação por token.
 RNF10: O sistema deve funcionar nos navegadores atuaos.
 ## Observação sobre o e-mail
 
+### Regras de negócio
+
+RN01: Um usuário precisa estar cadastrado para realizar empréstimos.
+RN02: Um livro só pode ser emprestado se estiver disponível.
+RN03: Cada empréstimo registra a data de retirada, e a data prevista de devolução é de
+7 dias após a retirada.
+RN04: Um usuário pode ter no máximo 3 empréstimos ativos ao mesmo tempo.
+RN05: Um usuário com empréstimo atrasado não pode realizar novos empréstimos.
+RN06: A devolução de um livro atualiza automaticamente sua disponibilidade.
+RN07: Somente administradores podem cadastrar, editar ou remover livros.
+RN08: Um livro com empréstimo ativo não pode ser excluído
+
 O token é gerado para o e-mail da conta. Por isso, depois de alterar o e-mail no perfil, o sistema desconecta e pede um novo login com o e-mail novo.
