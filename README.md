@@ -195,7 +195,36 @@ Trabalho-front-end/
 ├── vite.config.js           configuração do Vite e proxy da API
 └── package.json
 ```
+### Requisitos funcionais
 
+RF01: O sistema deve permitir o cadastro de usuários.
+RF02: O sistema deve permitir login e logout.
+RF03: O sistema deve permitir editar as informações do usuário.
+RF04: O sistema deve permitir cadastrar, editar e excluir livros.
+RF05: O sistema deve permitir cadastrar, editar e excluir categorias,
+autores e editoras.
+RF06: O sistema deve permitir buscar livros.
+RF07: O sistema deve permitir reservar um livro.
+RF08: O sistema deve permitir registrar o empréstimo de um livro.
+RF09: O sistema deve permitir registrar a devolução de um livro.
+RF10: O sistema deve calcular e registrar a multa em caso de atraso na
+devolução.
+
+### requisitos não funcionais 
+
+RNF01: A interface deve ser simples e intuitiva, com navegação por menu e formulários
+claros.
+RNF02: As senhas dos usuários devem ser armazenadas de forma criptografada.
+RNF03: O acesso às funcionalidades deve ser controlado conforme o perfil do usuário.
+RNF04: O sistema deve armazenar as informações em um banco de dados relacional.
+RNF05: As consultas devem retornar resultados em até 2 segundos.
+RNF06: O sistema deve validar os dados informados nos cadastros e exibir os erros ao
+usuário.
+RNF07: O sistema deve manter a integridade das informações armazenadas.
+RNF08: O sistema deve ser organizado de forma a facilitar manutenção e futuras
+atualizações.
+RNF09: O acesso ao sistema deve exigir autenticação por token.
+RNF10: O sistema deve funcionar nos navegadores atuaos.
 ## Observação sobre o e-mail
 
 O token é gerado para o e-mail da conta. Por isso, depois de alterar o e-mail no perfil, o sistema desconecta e pede um novo login com o e-mail novo.
