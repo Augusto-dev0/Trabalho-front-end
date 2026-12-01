@@ -6,6 +6,7 @@ import BotaoTema from './BotaoTema.jsx'
 
 const LINKS = [
   { para: '/livros', texto: 'Livros' },
+<<<<<<< HEAD
   { para: '/perfil', texto: 'Meu perfil' },
 ]
 
@@ -13,6 +14,8 @@ const LINKS_ADMIN = [
   { para: '/admin/emprestimos', texto: 'Empréstimos' },
   { para: '/admin/usuarios', texto: 'Usuários' },
   { para: '/admin/novo-admin', texto: 'Novo administrador' },
+=======
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
 ]
 
 export default function Layout() {

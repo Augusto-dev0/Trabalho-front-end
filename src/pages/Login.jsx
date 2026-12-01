@@ -20,8 +20,13 @@ export default function Login() {
     setErro('')
     setCarregando(true)
     try {
+<<<<<<< HEAD
       await login(email, senha)
       navigate(state?.de ?? '/livros', { replace: true })
+=======
+      await login(email, senha);
+      navigate(state?.de ?? "/livros", { replace: true });
+>>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
     } catch (err) {
       setErro(explicarErro(err))
     } finally {
