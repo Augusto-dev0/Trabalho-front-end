@@ -5,6 +5,7 @@ const LINKS = [
   { para: '/categorias', texto: 'Categorias' },
   { para: '/autores', texto: 'Autores' },
   { para: '/editoras', texto: 'Editoras' },
+  { para: '/perfil', texto: 'Meu Perfil' },
 ]
 
 export default function Layout() {

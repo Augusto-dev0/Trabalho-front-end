@@ -1,30 +1,48 @@
 .perfil {
-  max-width: 520px;
+  max-width: 600px;
   margin: 2rem auto;
+  padding: 2rem;
 }
 
 .perfil h1 {
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.6rem;
 }
 
 .perfil-dados {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .perfil-dados div {
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--cor-borda);
-}
-
-.perfil-dados div:last-child {
-  border-bottom: 0;
+  padding: 1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  background: var(--cor-fundo, transparent);
 }
 
 .perfil-dados dt {
+  margin-bottom: 0.35rem;
   font-size: 0.85rem;
+  font-weight: 600;
   color: var(--cor-suave);
 }
 
 .perfil-dados dd {
   margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.perfil .alerta {
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 600px) {
+  .perfil {
+    margin: 1rem auto;
+    padding: 1.25rem;
+  }
 }
