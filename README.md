@@ -197,23 +197,6 @@ A ideia central é o componente `RecursoPage`: ele faz listagem, busca, ordenaç
 └── package.json
 ```
 
-A ideia central é o componente `RecursoPage`. Ele faz a listagem, a busca, a ordenação, a paginação e o formulário. A página de livros só diz qual API usar, quais colunas mostrar e quais campos o formulário tem. Para criar outro cadastro:
-
-1. Em `src/api/`, criar um arquivo com `listar` (e `criar`, `atualizar` e `excluir`, se a tela não for somente leitura), usando `livros.js` como modelo
-2. Criar `src/pages/NovaPage.jsx` copiando o formato de `LivrosPage.jsx`
-3. Registrar a rota em `src/App.jsx`
-4. Colocar o link no menu em `src/components/Layout.jsx`
->>>>>>> 9861c9530b6d06ffe76d243f44dac3191fda0256
-
-## Problemas comuns
-
-- **"Não foi possível conectar à API":** o back-end não está rodando. Suba ele na porta 8080.
-- **"E-mail ou senha inválidos":** confira os dados. Se o banco foi recriado, crie a conta de novo.
-- **403 em telas de administrador:** a conta não é de administrador.
-- **Erro no `npm install` ou o Vite não inicia:** confira a versão do Node (`node -v`).
-- **Erro de CORS depois do build:** o endereço do front não está em `CORS_ORIGINS` no `.env` do back-end.
-- **Porta 5173 ocupada:** o Vite escolhe outra porta sozinho. Use a que aparecer no terminal.
-
 ## Observação sobre o e-mail
 
 O token é gerado para o e-mail da conta. Por isso, depois de alterar o e-mail no perfil, o sistema desconecta e pede um novo login com o e-mail novo.
