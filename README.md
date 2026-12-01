@@ -23,7 +23,6 @@ Esta versão é a **área do usuário**: o leitor faz login e consulta o acervo 
 - **Usuário:** consulta os livros, vê os próprios empréstimos e altera os próprios dados.
 - **Administrador:** faz tudo o que o usuário faz e também gerencia livros, empréstimos e usuários.
 
-HEAD
 ## Funcionalidades
 
 **Para todos os usuários logados**
@@ -113,7 +112,7 @@ O endereço da API vem da variável `VITE_API_URL`. Em desenvolvimento ela fica 
 
 ## Rotas da API usadas
 
-##  HEAD
+
 | Tela                  | Método e rota                                                                 |
 |-----------------------|-------------------------------------------------------------------------------|
 | Login e cadastro      | `POST /Auth/login`, `POST /Auth/cadastro`                                     |
