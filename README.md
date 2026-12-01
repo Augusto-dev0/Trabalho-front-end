@@ -18,7 +18,6 @@ Aplicação web para consultar e gerenciar o acervo de uma biblioteca comunitár
 Existem dois tipos de conta:
 =======
 Esta versão é a **área do usuário**: o leitor faz login e consulta o acervo de **livros** (listar, buscar e ordenar). Nenhuma rota de administrador é usada, e a tela não tem botões de cadastrar, editar ou excluir. A tela usa o componente reutilizável `RecursoPage` em modo somente leitura (`somenteLeitura`).
--  9861c9530b6d06ffe76d243f44dac3191fda0256
 
 - **Usuário:** consulta os livros, vê os próprios empréstimos e altera os próprios dados.
 - **Administrador:** faz tudo o que o usuário faz e também gerencia livros, empréstimos e usuários.
