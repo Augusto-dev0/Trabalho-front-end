@@ -130,8 +130,7 @@ O front chama estas rotas do back-end (definidas em `src/api/livros.js`). São t
 | GET    | `/Auth/ListaLivros?page=&size=&sort=` | Lista livros com paginação                 |
 | POST   | `/livro/buscaLivro`                   | Busca por título (devolve a lista inteira) |
 
-Na busca por título o back-end não pagina, então a ordenação e a paginação do resultado são feitas no próprio front.
--  9861c9530b6d06ffe76d243f44dac3191fda0256
+Na busca por título o back-end não pagina, então a ordenação e a paginação do resultado são feitas no próprio front
 
 ## Estrutura de pastas
 
