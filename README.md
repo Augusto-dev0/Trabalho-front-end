@@ -8,7 +8,7 @@ Projeto em grupo desenvolvido no curso de Ciência da Computação da Uninassau 
 2. Luiz Augusto Correia Freire - **Usuário:** `Augusto-dev0`.
 3. Luis Felipe Silva Oliveira - **Usuário:** `Fellipe07yt`.
 4. Darlan Lima Pereira da Silva - **Usuário:** `Isdarlan`.
-5. Pedro Henrique Nogueira de Araújo - **Usuário:** `coisaaleatorea`.
+5. Pedro Henrique Nogueira de Araújo - **Usuário:** `coisaleatorea`.
 
 ## Sobre o projeto
 
