@@ -4,11 +4,11 @@ Projeto em grupo desenvolvido no curso de Ciência da Computação da Uninassau 
 
 ## Integrantes
 
-1. Jailton dos Santos Vieira Filho - Usuário: jailtonVieira
-2. Luiz Augusto Correia Freire - Usuário: Augusto-dev0
-3. Luis Felipe Silva Oliveira - Usuário: Fellipe07yt
-4. Darlan Lima Pereira da Silva - Usuário: isdarlan
-5. Pedro Henrique Nogueira de Araújo - Usuário: coisaaleatorea
+1. Jailton dos Santos Vieira Filho - **Usuário:** `jailtonVieira`.
+2. Luiz Augusto Correia Freire - **Usuário:** `Augusto-dev0`.
+3. Luis Felipe Silva Oliveira - **Usuário:** `Fellipe07yt`.
+4. Darlan Lima Pereira da Silva - **Usuário:** `Isdarlan`.
+5. Pedro Henrique Nogueira de Araújo - **Usuário:** `coisaaleatorea`.
 
 ## Sobre o projeto
 
